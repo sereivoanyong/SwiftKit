@@ -1,5 +1,6 @@
 //
 //  DropdownTextField.swift
+//  SwiftKit
 //
 //  Created by Sereivoan Yong on 5/30/21.
 //
@@ -87,10 +88,10 @@ open class DropdownTextField: TextField {
     dropdownView.frame = dropdownViewRect(forBounds: bounds)
   }
 
-  override func adjustedTextRect(forTextRect textRect: CGRect, forEditing: Bool) -> CGRect {
-    var adjustedTextRect = super.adjustedTextRect(forTextRect: textRect, forEditing: forEditing)
-    adjustedTextRect.size.width -= dropdownViewSize.width + dropdownViewPadding
-    return adjustedTextRect
+  open override func adjusted(_ rect: CGRect, forEditing: Bool) -> CGRect {
+    var adjustedRect = super.adjusted(rect, forEditing: forEditing)
+    adjustedRect.size.width -= dropdownViewSize.width + dropdownViewPadding
+    return adjustedRect
   }
 
   open override func clearButtonRect(forBounds bounds: CGRect) -> CGRect {

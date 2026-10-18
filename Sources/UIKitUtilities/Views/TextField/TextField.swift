@@ -1,5 +1,6 @@
 //
 //  TextField.swift
+//  SwiftKit
 //
 //  Created by Sereivoan Yong on 5/30/21.
 //
@@ -7,6 +8,7 @@
 #if os(iOS)
 
 import UIKit
+import SwiftKit
 
 // TextField
 // ├- DropdownTextField
@@ -46,7 +48,7 @@ extension TextField {
   }
    */
 
-  public enum InsetsReference {
+  public enum InsetsReference: Sendable {
 
     case none
     case layoutMargins(UIRectEdge)
@@ -63,6 +65,9 @@ extension TextField {
 
     /// The space between the overlay view and the edge.
     public var padding: CGFloat = 5
+
+    /// This is experimental and is only supported for left view without right view with text alignment = .right.
+    public var followsText: Bool = false
   }
 }
 
@@ -80,32 +85,49 @@ extension TextField {
 open class TextField: UITextField {
 
   /// The custom distance that the content is inset from edges (text or overlay views if they exist).
-  open var insets: UIEdgeInsets = .zero
+  open var insets: UIEdgeInsets = .zero {
+    didSet {
+      invalidateIntrinsicContentSize()
+    }
+  }
 
   open var insetsReference: InsetsReference = .none
 
+  open var isClearButtonVisible: Bool {
+    return hasText && isVisible(clearButtonMode)
+  }
+
   open var leftViewLayoutAttributes: ViewLayoutAttributes = .init()
+
+  open var isLeftViewVisible: Bool {
+    return leftView != nil && isVisible(leftViewMode)
+  }
 
   open var rightViewLayoutAttributes: ViewLayoutAttributes = .init()
 
+  open var isRightViewVisible: Bool {
+    return rightView != nil && isVisible(rightViewMode)
+  }
+
   open override func textRect(forBounds bounds: CGRect) -> CGRect {
-    return adjustedTextRect(forTextRect: super.textRect(forBounds: bounds), forEditing: false)
+    let textRect = super.textRect(forBounds: bounds)
+    return adjusted(textRect, forEditing: false)
   }
 
   open override func editingRect(forBounds bounds: CGRect) -> CGRect {
-    return adjustedTextRect(forTextRect: super.editingRect(forBounds: bounds), forEditing: true)
+    let editingRect = super.editingRect(forBounds: bounds)
+    return adjusted(editingRect, forEditing: true)
   }
 
-  // Easier for subclasses to override one for all
-  func adjustedTextRect(forTextRect textRect: CGRect, forEditing: Bool) -> CGRect {
+  open func adjusted(_ rect: CGRect, forEditing: Bool) -> CGRect {
     var insets = resolvedInsets()
-    if isVisible(for: leftViewMode) {
+    if isLeftViewVisible {
       insets.left += leftViewLayoutAttributes.padding
     }
-    if isVisible(for: rightViewMode) {
+    if isRightViewVisible {
       insets.right += rightViewLayoutAttributes.padding
     }
-    return textRect.inset(by: insets)
+    return rect.inset(by: insets)
   }
 
   open override func clearButtonRect(forBounds bounds: CGRect) -> CGRect {
@@ -116,19 +138,43 @@ open class TextField: UITextField {
   }
 
   open override func leftViewRect(forBounds bounds: CGRect) -> CGRect {
-    assert(isVisible(for: leftViewMode))
     var leftViewRect = super.leftViewRect(forBounds: bounds)
-    let insets = resolvedInsets()
-    leftViewRect.origin.x += insets.left
     apply(leftViewLayoutAttributes, to: &leftViewRect)
+    if leftViewLayoutAttributes.followsText {
+      assert(textAlignment == .right && rightView == nil)
+      let textWidth = (text.nonEmpty ?? placeholder)?.size(withAttributes: defaultTextAttributes).width ?? 0
+      let x = bounds.maxX - insets.right - textWidth - leftViewLayoutAttributes.padding - leftViewRect.width
+      if x > leftViewRect.origin.x {
+        leftViewRect.origin.x = x.flooredToPixel(scale: traitCollection.displayScale)
+      }
+    } else {
+      var leftInset = insets.left
+      switch insetsReference {
+      case .none:
+        break
+      case .layoutMargins(let edges):
+        if edges.contains(.left) {
+          leftInset += layoutMargins.left
+        }
+      }
+      leftViewRect.origin.x += leftInset
+    }
     return leftViewRect
   }
 
   open override func rightViewRect(forBounds bounds: CGRect) -> CGRect {
-    assert(isVisible(for: rightViewMode))
     var rightViewRect = super.rightViewRect(forBounds: bounds)
-    let insets = resolvedInsets()
-    rightViewRect.origin.x -= insets.right
+    var rightInset = insets.right
+    switch insetsReference {
+    case .none:
+      break
+    case .layoutMargins(let edges):
+      if edges.contains(.right) {
+        rightInset += layoutMargins.right
+      }
+    }
+    rightViewRect.origin.x -= rightInset
+    assert(!rightViewLayoutAttributes.followsText)
     apply(rightViewLayoutAttributes, to: &rightViewRect)
     return rightViewRect
   }
@@ -157,7 +203,14 @@ open class TextField: UITextField {
     }
   }
 
-  public func resolvedInsets() -> UIEdgeInsets {
+  open override var intrinsicContentSize: CGSize {
+    var size = super.intrinsicContentSize
+    let fontHeight = max((font ?? .preferredFont(forTextStyle: .body)).lineHeight.ceiledToPixel(scale: traitCollection.displayScale), 22)
+    size.height = fontHeight + insets.vertical
+    return size
+  }
+
+  func resolvedInsets() -> UIEdgeInsets {
     var insets = insets
     switch insetsReference {
     case .none:
@@ -187,11 +240,7 @@ open class TextField: UITextField {
     }
   }
 
-  open func isClearButtonVisible() -> Bool {
-    return hasText && isVisible(for: clearButtonMode)
-  }
-
-  open func isVisible(for mode: ViewMode) -> Bool {
+  func isVisible(_ mode: ViewMode) -> Bool {
     switch mode {
     case .never:
       return false
