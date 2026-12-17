@@ -29,14 +29,26 @@ extension DirectionalAxisEdges where XAxisItem == NSLayoutXAxisAnchor, YAxisItem
   /// ```
   @inlinable
   @MainActor public func constraints(
-    equalTo anchors: Self,
-    constants: any DirectionalEdgesProtocol<CGFloat> = DirectionalEdgeInsets.zero
+    equalTo anchors: some DirectionalXAxisEdgesProtocol<NSLayoutXAxisAnchor> & YAxisEdgesProtocol<NSLayoutYAxisAnchor>,
+    constants: some DirectionalEdgesProtocol<CGFloat> = DirectionalEdgeInsets.zero
+  ) -> DirectionalEdgeConstraints {
+    return constraints(equalTo: anchors, anchors, constants: constants)
+  }
+
+  /// ```
+  /// view.directionalAnchors.constraints(equalTo: view2.directionalAnchors, view3.directionalAnchors, constants: DirectionalEdgeInsets.zero)
+  /// ```
+  @inlinable
+  @MainActor public func constraints(
+    equalTo hAnchors: some DirectionalXAxisEdgesProtocol<XAxisItem>,
+    _ vAnchors: some YAxisEdgesProtocol<YAxisItem>,
+    constants: some DirectionalEdgesProtocol<CGFloat> = DirectionalEdgeInsets.zero
   ) -> DirectionalEdgeConstraints {
     return .init(
-      top: top.constraint(equalTo: anchors.top, constant: constants.top),
-      leading: leading.constraint(equalTo: anchors.leading, constant: constants.leading),
-      bottom: anchors.bottom.constraint(equalTo: bottom, constant: constants.bottom),
-      trailing: anchors.trailing.constraint(equalTo: trailing, constant: constants.trailing)
+      top: top.constraint(equalTo: vAnchors.top, constant: constants.top),
+      leading: leading.constraint(equalTo: hAnchors.leading, constant: constants.leading),
+      bottom: vAnchors.bottom.constraint(equalTo: bottom, constant: constants.bottom),
+      trailing: hAnchors.trailing.constraint(equalTo: trailing, constant: constants.trailing)
     )
   }
 
@@ -71,7 +83,7 @@ extension AxisEdges where XAxisItem == NSLayoutXAxisAnchor, YAxisItem == NSLayou
   @inlinable
   @MainActor public func constraints(
     equalTo anchors: Self,
-    constants: any EdgesProtocol<CGFloat> = EdgeInsets.zero
+    constants: some EdgesProtocol<CGFloat> = EdgeInsets.zero
   ) -> EdgeConstraints {
     return .init(
       top: top.constraint(equalTo: anchors.top, constant: constants.top),

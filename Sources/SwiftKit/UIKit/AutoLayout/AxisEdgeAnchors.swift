@@ -1,5 +1,5 @@
 //
-//  Edges+Anchors.swift
+//  AxisEdgeAnchors.swift
 //
 //  Created by Sereivoan Yong on 10/21/22.
 //
@@ -16,8 +16,8 @@ extension DirectionalXAxisEdges where XAxisItem == NSLayoutXAxisAnchor {
   /// ```
   @inlinable
   @MainActor public func constraints(
-    equalTo anchors: any DirectionalXAxisEdgesProtocol<NSLayoutXAxisAnchor>,
-    constants: any DirectionalXAxisEdgesProtocol<CGFloat> = DirectionalXAxisEdges<CGFloat>.zero
+    equalTo anchors: some DirectionalXAxisEdgesProtocol<NSLayoutXAxisAnchor>,
+    constants: some DirectionalXAxisEdgesProtocol<CGFloat> = DirectionalXAxisEdges<CGFloat>.zero
   ) -> DirectionalXAxisEdges<NSLayoutConstraint> {
     return .init(
       leading: leading.constraint(equalTo: anchors.leading, constant: constants.leading),
@@ -29,7 +29,7 @@ extension DirectionalXAxisEdges where XAxisItem == NSLayoutXAxisAnchor {
   /// view.directionalXAnchors == view2.directionalXAnchors
   /// ```
   @inlinable
-  @MainActor public static func == (anchors: Self, otherAnchors: any DirectionalXAxisEdgesProtocol<XAxisItem>) -> DirectionalXAxisEdges<NSLayoutConstraint> {
+  @MainActor public static func == (anchors: Self, otherAnchors: some DirectionalXAxisEdgesProtocol<XAxisItem>) -> DirectionalXAxisEdges<NSLayoutConstraint> {
     return anchors.constraints(equalTo: otherAnchors)
   }
 
@@ -54,8 +54,8 @@ extension XAxisEdges where XAxisItem == NSLayoutXAxisAnchor {
   /// ```
   @inlinable
   @MainActor public func constraints(
-    equalTo anchors: any XAxisEdgesProtocol<NSLayoutXAxisAnchor>,
-    constants: any XAxisEdgesProtocol<CGFloat> = XAxisEdges<CGFloat>.zero
+    equalTo anchors: some XAxisEdgesProtocol<NSLayoutXAxisAnchor>,
+    constants: some XAxisEdgesProtocol<CGFloat> = XAxisEdges<CGFloat>.zero
   ) -> XAxisEdges<NSLayoutConstraint> {
     return .init(
       left: left.constraint(equalTo: anchors.left, constant: constants.left),
@@ -92,8 +92,8 @@ extension YAxisEdges where YAxisItem == NSLayoutYAxisAnchor {
   /// ```
   @inlinable
   @MainActor public func constraints(
-    equalTo anchors: any YAxisEdgesProtocol<NSLayoutYAxisAnchor>,
-    constants: any YAxisEdgesProtocol<CGFloat> = YAxisEdges<CGFloat>.zero
+    equalTo anchors: some YAxisEdgesProtocol<NSLayoutYAxisAnchor>,
+    constants: some YAxisEdgesProtocol<CGFloat> = YAxisEdges<CGFloat>.zero
   ) -> YAxisEdges<NSLayoutConstraint> {
     return .init(
       top: top.constraint(equalTo: anchors.top, constant: constants.top),
