@@ -4,6 +4,8 @@
 //  Created by Sereivoan Yong on 2/19/22.
 //
 
+#if canImport(UIKit)
+
 import UIKit
 
 @available(iOS 13.0, *)
@@ -12,6 +14,26 @@ extension UIAction: @retroactive @MainActor Identifiable {
   @inlinable
   public var id: Identifier {
     return identifier
+  }
+}
+
+extension UIAction.Identifier: @retroactive ExpressibleByUnicodeScalarLiteral {
+
+  public typealias UnicodeScalarLiteralType = String
+}
+
+extension UIAction.Identifier: @retroactive ExpressibleByExtendedGraphemeClusterLiteral {
+
+  public typealias ExtendedGraphemeClusterLiteralType = String
+}
+
+extension UIAction.Identifier: @retroactive ExpressibleByStringLiteral {
+
+  public typealias StringLiteralType = String
+
+  @inlinable
+  public init(stringLiteral value: StringLiteralType) {
+    self.init(rawValue: value)
   }
 }
 
@@ -30,6 +52,7 @@ extension UIAction {
     public var subtitle: String?
     public var image: UIImage?
 
+    @inlinable
     public init(title: String, subtitle: String? = nil, image: UIImage? = nil) {
       self.title = title
       self.subtitle = subtitle
@@ -38,7 +61,10 @@ extension UIAction {
   }
 
   @available(iOS 15.0, *)
-  public convenience init(configuration: Configuration, identifier: UIAction.Identifier? = nil, discoverabilityTitle: String? = nil, attributes: UIMenuElement.Attributes = [], state: UIMenuElement.State = .off, handler: @escaping UIActionHandler) {
+  @inlinable
+  public convenience init(configuration: Configuration, identifier: Identifier? = nil, discoverabilityTitle: String? = nil, attributes: Attributes = [], state: State = .off, handler: @escaping UIActionHandler) {
     self.init(title: configuration.title, subtitle: configuration.subtitle, image: configuration.image, identifier: identifier, discoverabilityTitle: discoverabilityTitle, attributes: attributes, state: state, handler: handler)
   }
 }
+
+#endif
