@@ -1,13 +1,13 @@
 //
 //  AdditiveArithmetic.swift
+//  SwiftKit
 //
 //  Created by Sereivoan Yong on 12/16/22.
 //
 
-import Foundation
-
 extension Optional where Wrapped: AdditiveArithmetic {
 
+  @inlinable
   public var isNilOrZero: Bool {
     switch self {
     case .none:
@@ -17,6 +17,7 @@ extension Optional where Wrapped: AdditiveArithmetic {
     }
   }
 
+  @inlinable
   public var nonZero: Wrapped? {
     switch self {
     case .none:
@@ -29,6 +30,7 @@ extension Optional where Wrapped: AdditiveArithmetic {
 
 extension AdditiveArithmetic {
 
+  @inlinable
   public var nonZero: Self? {
     return self == .zero ? nil : self
   }

@@ -1,5 +1,6 @@
 //
 //  Sequence.swift
+//  SwiftKit
 //
 //  Created by Sereivoan Yong on 1/25/20.
 //
@@ -84,19 +85,19 @@ extension Sequence {
     }
     return dictionary
   }
-  
-  public var array: [Element] {
+
+  @inlinable
+  public func array() -> [Element] {
     return [Element](self)
   }
-  
-  public var contiguousArray: ContiguousArray<Element> {
+
+  @inlinable
+  public func contiguousArray() -> ContiguousArray<Element> {
     return ContiguousArray<Element>(self)
   }
-}
 
-extension Sequence where Element: Hashable {
-
-  public var set: Set<Element> {
+  @inlinable
+  public func set() -> Set<Element> where Element: Hashable {
     return Set<Element>(self)
   }
 }

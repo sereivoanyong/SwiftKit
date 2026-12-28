@@ -1,10 +1,9 @@
 //
 //  OptionSet.swift
+//  SwiftKit
 //
 //  Created by Sereivoan Yong on 11/10/23.
 //
-
-import Foundation
 
 extension OptionSet where RawValue: Hashable {
 

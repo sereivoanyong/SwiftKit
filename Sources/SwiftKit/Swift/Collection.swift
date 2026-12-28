@@ -1,5 +1,6 @@
 //
 //  Collection.swift
+//  SwiftKit
 //
 //  Created by Sereivoan Yong on 1/25/20.
 //
@@ -68,6 +69,7 @@ extension Collection {
 
 extension Optional where Wrapped: Collection {
 
+  @inlinable
   public var isNilOrEmpty: Bool {
     switch self {
     case .none:
@@ -78,6 +80,7 @@ extension Optional where Wrapped: Collection {
   }
 
   /// Returns nil if the collection is nil or empty.
+  @inlinable
   public var nonEmpty: Wrapped? {
     switch self {
     case .none:
